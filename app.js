@@ -375,13 +375,13 @@
     craft.groups.forEach(function (group) {
       var traits = ESO.traitsFor(group.traits);
       html += '<table class="matrix"><thead><tr>';
-      html += '<tr class="group-row"><th colspan="' + (traits.length + 2) +
+      html += '<tr class="group-row"><th colspan="' + (traits.length + 3) +
         '">' + craft.name + " · " + group.name + "</th></tr>";
       html += '<th class="item-col">Item</th>';
       traits.forEach(function (t) {
         html += '<th title="' + t.effect + '">' + t.name + "</th>";
       });
-      html += "<th>Known</th></tr></thead><tbody>";
+      html += "<th>Known</th><th></th></tr></thead><tbody>";
 
       group.items.forEach(function (item) {
         html += "<tr>";
@@ -398,7 +398,10 @@
             '" data-item="' + item + '" data-trait="' + t.name + '"' +
             (known ? " checked" : "") + " /></td>";
         });
+        var full = kc === traits.length;
         html += '<td class="count">' + kc + "/" + traits.length + "</td>";
+        html += '<td><button class="link-btn" data-allrow data-craft="' + craft.id +
+          '" data-item="' + item + '">' + (full ? "clear" : "all") + "</button></td>";
         html += "</tr>";
       });
       html += "</tbody></table>";
@@ -1213,6 +1216,37 @@
       } else {
         delete state.known[key];
       }
+      save();
+      renderMatrix();
+      renderForm();
+      renderActive();
+      renderPlanForm();
+      renderPlan();
+    });
+
+    // Matrix per-line "all / clear" toggle (mark every trait on an item done)
+    document.getElementById("matrix-wrap").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-allrow]");
+      if (!btn) return;
+      var craftId = btn.dataset.craft;
+      var item = btn.dataset.item;
+      var group = groupFor(craftById(craftId), item);
+      var traits = ESO.traitsFor(group.traits);
+      var full = traits.every(function (t) { return isKnown(craftId, item, t.name); });
+      traits.forEach(function (t) {
+        var key = traitKey(craftId, item, t.name);
+        if (full) {
+          delete state.known[key];
+        } else {
+          state.known[key] = true;
+          state.active = state.active.filter(function (a) {
+            return !(a.craft === craftId && a.item === item && a.trait === t.name);
+          });
+          state.plan = state.plan.filter(function (p) {
+            return !(p.craft === craftId && p.item === item && p.trait === t.name);
+          });
+        }
+      });
       save();
       renderMatrix();
       renderForm();
