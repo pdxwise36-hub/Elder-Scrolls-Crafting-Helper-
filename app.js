@@ -375,22 +375,25 @@
     craft.groups.forEach(function (group) {
       var traits = ESO.traitsFor(group.traits);
       html += '<table class="matrix"><thead><tr>';
-      html += '<tr class="group-row"><th colspan="' + (traits.length + 3) +
+      html += '<tr class="group-row"><th colspan="' + (traits.length + 2) +
         '">' + craft.name + " · " + group.name + "</th></tr>";
       html += '<th class="item-col">Item</th>';
       traits.forEach(function (t) {
         html += '<th title="' + t.effect + '">' + t.name + "</th>";
       });
-      html += "<th>Known</th><th></th></tr></thead><tbody>";
+      html += "<th>Known</th></tr></thead><tbody>";
 
       group.items.forEach(function (item) {
-        html += "<tr>";
-        html += '<th class="item-col">' + item + "</th>";
         var kc = 0;
+        traits.forEach(function (t) { if (isKnown(craft.id, item, t.name)) kc++; });
+        var full = kc === traits.length;
+        html += "<tr>";
+        html += '<th class="item-col"><span class="mi-name">' + item + "</span>" +
+          ' <button class="link-btn" data-allrow data-craft="' + craft.id +
+          '" data-item="' + item + '">' + (full ? "clear" : "all") + "</button></th>";
         traits.forEach(function (t) {
           var known = isKnown(craft.id, item, t.name);
           var researching = isResearching(craft.id, item, t.name);
-          if (known) kc++;
           var cls = researching ? ' class="researching"' : "";
           var title = researching ? ' title="Currently researching"' : "";
           html += "<td" + cls + title + '>' +
@@ -398,10 +401,7 @@
             '" data-item="' + item + '" data-trait="' + t.name + '"' +
             (known ? " checked" : "") + " /></td>";
         });
-        var full = kc === traits.length;
         html += '<td class="count">' + kc + "/" + traits.length + "</td>";
-        html += '<td><button class="link-btn" data-allrow data-craft="' + craft.id +
-          '" data-item="' + item + '">' + (full ? "clear" : "all") + "</button></td>";
         html += "</tr>";
       });
       html += "</tbody></table>";
