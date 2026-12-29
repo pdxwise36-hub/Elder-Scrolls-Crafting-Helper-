@@ -734,3 +734,15 @@ footer.app-foot {
   font-size: 12px;
   margin-top: 30px;
 }
+
+/* Trait Tracker: per-line "all / clear" toggle beside the item name */
+.matrix th.item-col .link-btn {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-bright, #6b5636);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.matrix th.item-col .link-btn:hover {
+  background: rgba(201, 161, 90, 0.15);
+}

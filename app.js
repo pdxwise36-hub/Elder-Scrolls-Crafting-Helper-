@@ -384,13 +384,16 @@
       html += "<th>Known</th><th></th></tr></thead><tbody>";
 
       group.items.forEach(function (item) {
-        html += "<tr>";
-        html += '<th class="item-col">' + item + "</th>";
         var kc = 0;
+        traits.forEach(function (t) { if (isKnown(craft.id, item, t.name)) kc++; });
+        var full = kc === traits.length;
+        html += "<tr>";
+        html += '<th class="item-col"><span class="mi-name">' + item + "</span>" +
+          ' <button class="link-btn" data-allrow data-craft="' + craft.id +
+          '" data-item="' + item + '">' + (full ? "clear" : "all") + "</button></th>";
         traits.forEach(function (t) {
           var known = isKnown(craft.id, item, t.name);
           var researching = isResearching(craft.id, item, t.name);
-          if (known) kc++;
           var cls = researching ? ' class="researching"' : "";
           var title = researching ? ' title="Currently researching"' : "";
           html += "<td" + cls + title + '>' +
